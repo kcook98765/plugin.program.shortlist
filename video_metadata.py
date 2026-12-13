@@ -1,5 +1,8 @@
 """Preserve metadata supplied by Kodi without inferring types from paths."""
 
+from datetime import date
+
+
 _VIDEO_TYPES = ('movie', 'set', 'tvshow', 'season', 'episode', 'musicvideo', 'video')
 
 
@@ -18,7 +21,8 @@ def _duration(value):
 def capture_video_identity(item, tag, focused_type, legacy_duration):
     item.media_type = _media_type(getattr(tag, 'getMediaType', lambda: '')()) or _media_type(focused_type)
     item.duration = _duration(getattr(tag, 'getDuration', lambda: 0)()) or _duration(legacy_duration)
-    item.date = tag.getPremiered()
+    iso_getter = getattr(tag, 'getPremieredAsW3C', None)
+    item.date = iso_getter() if iso_getter else tag.getPremiered()
 
 
 def restore_video_identity(item):
@@ -26,7 +30,13 @@ def restore_video_identity(item):
     media_type = _media_type(getattr(item, 'media_type', ''))
     if media_type:
         result['mediatype'] = media_type
-    date = getattr(item, 'date', '')
-    if isinstance(date, str) and date:
-        result['premiered'] = date
+    premiered = getattr(item, 'date', '')
+    if isinstance(premiered, str):
+        try:
+            parsed = date.fromisoformat(premiered)
+        except ValueError:
+            pass
+        else:
+            if parsed.isoformat() == premiered:
+                result['premiered'] = premiered
     return result

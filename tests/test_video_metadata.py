@@ -9,7 +9,8 @@ class BookmarkMetadataTest(unittest.TestCase):
         item = SimpleNamespace()
         tag = SimpleNamespace(getMediaType=lambda: 'movie',
                               getDuration=lambda: 125,
-                              getPremiered=lambda: '2026-01-02')
+                              getPremiered=lambda: '01/02/2026',
+                              getPremieredAsW3C=lambda: '2026-01-02')
         capture_video_identity(item, tag, 'video', '42')
         self.assertEqual(restore_video_identity(item),
                          dict(mediatype='movie', duration=125, premiered='2026-01-02'))
@@ -27,3 +28,7 @@ class BookmarkMetadataTest(unittest.TestCase):
         item = SimpleNamespace()
         capture_video_identity(item, SimpleNamespace(getPremiered=lambda: ''), 'unknown', '-15')
         self.assertEqual(restore_video_identity(item), dict(duration=0))
+
+    def test_ambiguous_legacy_local_date_is_not_reinterpreted(self):
+        self.assertEqual(restore_video_identity(SimpleNamespace(date='07/06/2020')),
+                         dict(duration=0))

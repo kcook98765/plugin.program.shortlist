@@ -13,10 +13,17 @@ Features include:
 - *Playlist* order allows you to manually rearrange movies
 - Adding movie to a list it's already in prompts you to *Keep or Delete*
 
+## Install
+
+Download the `plugin.program.shortlist-0.0.12.zip` package when the release is
+available. In Kodi, open **Add-ons → Add-on browser → Install from zip file**
+and choose that ZIP. Use the installable release ZIP, not GitHub’s “Source
+code” archive. When upgrading, install over your existing copy so Kodi keeps
+your saved lists. Back up your profile first.
+
 ## Saved lists and upgrades
 
-**Availability:** JSON storage is on the development branch (`master`). It is
-not part of an already published release.
+JSON storage starts with version 0.0.12.
 
 Shortlist stores lists as readable UTF-8 JSON under
 `special://profile/addon_data/plugin.program.shortlist/lists-v1/`. Each file

@@ -1,5 +1,5 @@
 <?xml version="1.1" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.program.shortlist" name="Shortlist" version="0.0.11" provider-name="kcook98765">
+<addon id="plugin.program.shortlist" name="Shortlist" version="0.0.12" provider-name="kcook98765">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
   </requires>
@@ -17,7 +17,7 @@
     <website></website>
     <email></email>
     <source></source>
-    <news></news>
+    <news>Fix bookmark playback and folders, preserve video details, and add Slovak translations. Saved lists now use JSON; existing .db files are kept as backups.</news>
     <assets>
         <icon>resources/icon.png</icon>
         <fanart></fanart>

@@ -1,6 +1,5 @@
 import sys
 
-import json
 import xbmc
 import xbmcvfs
 import urllib.request, urllib.parse, urllib.error
@@ -11,6 +10,7 @@ import xbmcaddon
 import os
 import pickle
 from shortlistitem import ShortlistItem
+from pvr_bookmark import PlaybackError, open_channel
 from database import *
 
 base_url = sys.argv[0]
@@ -35,21 +35,6 @@ databaseName = args.get( 'databaseName' )
 def build_url(query):
     return base_url + '?' + urllib.parse.urlencode(query)
 
-def play_pvr_channel(channelName):
-    # pvr:// paths can't be played as generic items, open the channel by id
-    for group in ('alltv', 'allradio'):
-        req = {'jsonrpc': '2.0', 'id': 1, 'method': 'PVR.GetChannels',
-               'params': {'channelgroupid': group}}
-        res = json.loads(xbmc.executeJSONRPC(json.dumps(req)))
-        for ch in res.get('result', {}).get('channels', []):
-            if ch['label'] == channelName:
-                req = {'jsonrpc': '2.0', 'id': 1, 'method': 'Player.Open',
-                       'params': {'item': {'channelid': ch['channelid']}}}
-                xbmc.executeJSONRPC(json.dumps(req))
-                return True
-    xbmc.log("SHORTLIST: PVR channel not found: " + channelName, level=xbmc.LOGWARNING)
-    return False
-
 refresh = True
 
 if action is not None:
@@ -66,9 +51,11 @@ if action is not None:
 
     if action[0] == 'playPvr':
         refresh = False
-        channel = args.get( 'channel' )
-        if channel is not None:
-            play_pvr_channel( channel[0] )
+        channel = args.get('channel_path', [''])[0]
+        try:
+            open_channel(xbmc.executeJSONRPC, channel)
+        except PlaybackError:
+            xbmcgui.Dialog().ok(__addon__.getAddonInfo('name'), __language__(30014))
 
     elif action[0] == 'delete':
         # Delets specified item
@@ -232,9 +219,9 @@ else:
             # Add listitem to directory
             is_folder = getattr(item, 'isfolder', False)
             url = filename
-            if filename.startswith('pvr://'):
+            if not is_folder and filename.startswith('pvr://channels/'):
                 # Run as plain script, which opens the channel via JSON-RPC
-                url = build_url( {'action': 'playPvr', 'channel': item.title} )
+                url = build_url( {'action': 'playPvr', 'channel_path': filename} )
             elif not is_folder:
                 # Needed so Kodi gives the plugin a valid handle for setResolvedUrl()
                 li.setProperty('IsPlayable', 'true')

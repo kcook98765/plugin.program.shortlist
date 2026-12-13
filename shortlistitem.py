@@ -16,5 +16,5 @@ class ShortlistItem:
     clearlogo = ""
     landscape = ""
     icon = "" 
-    
+
     isfolder = False

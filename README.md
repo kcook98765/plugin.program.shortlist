@@ -13,20 +13,21 @@ Features include:
 - *Playlist* order allows you to manually rearrange movies
 - Adding movie to a list it's already in prompts you to *Keep or Delete*
 
+## Saved lists and upgrades
 
+**Availability:** JSON storage is on the development branch (`master`). It is
+not part of an already published release.
 
-## Saved lists and upgrade
+Shortlist stores lists as readable UTF-8 JSON under
+`special://profile/addon_data/plugin.program.shortlist/lists-v1/`. Each file
+contains one list, in bookmark order. The files can include local paths and
+private URLs, so review them before sharing.
 
-Shortlist stores its lists as readable UTF-8 JSON in the `lists-v1` subfolder
-of its Kodi add-on data directory. Each file contains the schema version and
-the bookmarks in saved order. Paths in these files may be private; review
-them before sharing a list.
-
-The first time this version opens Shortlist, it copies valid legacy `.db`
-lists into the new format. The original files stay unchanged in the parent
-directory. If a list cannot be imported, Shortlist reports an error and leaves
-the legacy files unchanged rather than starting with an empty list.
-
-To go back to a previous Shortlist version, keep the original `.db` files.
-A previous version sees the old snapshot, not edits made after conversion.
-Keep a backup of both folders before changing files manually.
+- **Before upgrading:** Back up the whole
+  `special://profile/addon_data/plugin.program.shortlist/` folder.
+- **First run:** Open Shortlist normally. It copies existing lists into the
+  new format and leaves the original `.db` files untouched. If an import
+  fails, Shortlist shows an error and does not publish a partial set of lists.
+- **Rolling back:** An older version reads the original `.db` files, not the
+  new JSON. Changes made after conversion will not appear in the older
+  version. Keep both sets of files if you might switch back.

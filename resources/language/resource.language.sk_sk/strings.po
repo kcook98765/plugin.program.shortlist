@@ -67,3 +67,26 @@ msgstr "Pridať do Shortlistu"
 msgctxt "#30013"
 msgid "Rename Shortlist"
 msgstr "Premenovať Shortlist"
+
+#. Keep {item} and {shortlist} unchanged; they can be reordered.
+msgctxt "#30015"
+msgid "Added \"{item}\" to {shortlist}."
+msgstr "Položka „{item}“ bola pridaná do zoznamu {shortlist}."
+
+#. Keep {item} and {shortlist} unchanged; they can be reordered.
+msgctxt "#30016"
+msgid "Kept \"{item}\" in {shortlist}."
+msgstr "Položka „{item}“ zostala v zozname {shortlist}."
+
+#. Keep {item} and {shortlist} unchanged; they can be reordered.
+msgctxt "#30017"
+msgid "Removed \"{item}\" from {shortlist}."
+msgstr "Položka „{item}“ bola odstránená zo zoznamu {shortlist}."
+
+msgctxt "#30018"
+msgid "Keep"
+msgstr "Ponechať"
+
+msgctxt "#30019"
+msgid "Remove"
+msgstr "Odstrániť"

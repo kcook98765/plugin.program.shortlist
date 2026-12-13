@@ -67,3 +67,26 @@ msgstr "Ajouter à la Shortlist"
 msgctxt "#30013"
 msgid "Rename Shortlist"
 msgstr "Renommer la Shortlist"
+
+#. Keep {item} and {shortlist} unchanged; they can be reordered.
+msgctxt "#30015"
+msgid "Added \"{item}\" to {shortlist}."
+msgstr "« {item} » a été ajouté à {shortlist}."
+
+#. Keep {item} and {shortlist} unchanged; they can be reordered.
+msgctxt "#30016"
+msgid "Kept \"{item}\" in {shortlist}."
+msgstr "« {item} » a été conservé dans {shortlist}."
+
+#. Keep {item} and {shortlist} unchanged; they can be reordered.
+msgctxt "#30017"
+msgid "Removed \"{item}\" from {shortlist}."
+msgstr "« {item} » a été retiré de {shortlist}."
+
+msgctxt "#30018"
+msgid "Keep"
+msgstr "Conserver"
+
+msgctxt "#30019"
+msgid "Remove"
+msgstr "Retirer"

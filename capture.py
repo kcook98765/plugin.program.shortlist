@@ -73,23 +73,23 @@ def main():
         result = addItemToDatabase( dbName, item )
 
         if result:
-            title = "Added"
-            message = "'%s' to %s" % (item.title, dbNice)
+            message_id = 30015
         else:
-            lst = ['Keep','Remove']
-            ret = dialog.contextmenu(lst)
-
+            ret = dialog.contextmenu([
+                __addon__.getLocalizedString(30018),
+                __addon__.getLocalizedString(30019),
+            ])
             if ret == 0:
-                # Keep
-                title = "Kept"
-                message = "'%s' in %s" % (item.title, dbNice)
+                message_id = 30016
             elif ret == 1:
-                # Delete
-                deleteItemFromDatabase( dbName, item.filename )
-                title = "Deleted"
-                message = "'%s' from %s" % (item.title, dbNice)
+                deleteItemFromDatabase(dbName, item.filename)
+                message_id = 30017
+            else:
+                return
 
-        xbmc.executebuiltin("Notification(\"%s\", \"%s\")" % (title, message) )
+        message = __addon__.getLocalizedString(message_id).format(
+            item=item.title, shortlist=dbNice
+        )
+        dialog.notification(__addon__.getLocalizedString(30010), message)
 
 main()
-

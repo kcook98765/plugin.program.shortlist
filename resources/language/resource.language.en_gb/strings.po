@@ -71,3 +71,26 @@ msgstr "Rename Shortlist"
 msgctxt "#30014"
 msgid "Could not open this PVR channel. Check that it is available in Kodi TV or Radio, then re-add it if needed."
 msgstr ""
+
+#. Keep {item} and {shortlist} unchanged; they can be reordered.
+msgctxt "#30015"
+msgid "Added \"{item}\" to {shortlist}."
+msgstr ""
+
+#. Keep {item} and {shortlist} unchanged; they can be reordered.
+msgctxt "#30016"
+msgid "Kept \"{item}\" in {shortlist}."
+msgstr ""
+
+#. Keep {item} and {shortlist} unchanged; they can be reordered.
+msgctxt "#30017"
+msgid "Removed \"{item}\" from {shortlist}."
+msgstr ""
+
+msgctxt "#30018"
+msgid "Keep"
+msgstr ""
+
+msgctxt "#30019"
+msgid "Remove"
+msgstr ""

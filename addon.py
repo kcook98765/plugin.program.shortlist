@@ -10,6 +10,7 @@ import xbmcaddon
 import os
 import pickle
 from shortlistitem import ShortlistItem
+from video_metadata import restore_video_identity
 from pvr_bookmark import PlaybackError, open_channel
 from database import *
 
@@ -174,12 +175,12 @@ else:
             # Add some video info
             info = {}
             info['year'] = item.year
-            info['duration'] = item.duration
             info['rating'] = item.rating
             info['plot'] = item.plot
             info['plotoutline'] = item.plotoutline
             info['title'] = item.title
             info['count'] = count
+            info.update(restore_video_identity(item))
 
             li.setInfo( 'video', info )
 

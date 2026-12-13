@@ -25,6 +25,7 @@ import xbmcaddon
 import os
 import pickle
 from shortlistitem import ShortlistItem
+from video_metadata import capture_video_identity
 from database import *
 
 __addon__       = xbmcaddon.Addon(id='plugin.program.shortlist')
@@ -36,6 +37,7 @@ def main():
     # the InfoLabels may refer to a different item than sys.listitem.
     is_folder = xbmc.getCondVisibility('ListItem.IsFolder')
     path = sys.listitem.getPath() or xbmc.getInfoLabel('ListItem.FilenameAndPath')
+    media_type = xbmc.getInfoLabel('ListItem.DBType')
 
     lst = listDatabases()
     # xbmc.log( "; ".join(lst), xbmc.LOGNOTICE);
@@ -55,10 +57,9 @@ def main():
         item.isfolder = is_folder
         # item.filename = sys.listitem.getfilename()
         item.title = sys.listitem.getLabel()
-        item.duration = sys.listitem.getProperty('duration')
+        capture_video_identity(item, videoInfoTag, media_type, sys.listitem.getProperty('duration'))
         item.rating = videoInfoTag.getRating()
         item.year = videoInfoTag.getYear()
-        item.date = videoInfoTag.getPremiered()
         item.plot = videoInfoTag.getPlot()
         item.plotoutline = videoInfoTag.getPlotOutline()
         item.thumb = sys.listitem.getArt( 'thumb' )

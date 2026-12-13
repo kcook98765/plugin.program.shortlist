@@ -37,8 +37,10 @@ class CaptureNotificationsTest(unittest.TestCase):
         item = Mock()
         item.getPath.return_value = 'plugin://fixture/film'
         item.getLabel.return_value = item_title
+        item.getProperty.return_value = ''
         modules = {
-            'xbmc': SimpleNamespace(getCondVisibility=lambda condition: False),
+            'xbmc': SimpleNamespace(getCondVisibility=lambda condition: False,
+                                    getInfoLabel=lambda label: ''),
             'xbmcgui': SimpleNamespace(Dialog=lambda: dialog),
             'xbmcaddon': SimpleNamespace(Addon=lambda **kwargs: SimpleNamespace(
                 getLocalizedString=localized.__getitem__)),

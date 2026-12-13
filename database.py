@@ -1,19 +1,27 @@
-import sys
-import os
-import pickle
-import xbmcvfs
 import xbmcaddon
+import xbmcgui
+import xbmcvfs
 
-# Database location from plugin info
-__addon__       = xbmcaddon.Addon(id='plugin.program.shortlist')
-__addondir__    = xbmcvfs.translatePath( __addon__.getAddonInfo('profile') )
+from list_storage import ListStore, StorageError
 
-# Settings to see which database
-__database__	= __addon__.getSetting('database').lower()
-databasePath 	= __addondir__ + __database__ + ".db"
+__addon__ = xbmcaddon.Addon(id='plugin.program.shortlist')
+_store = ListStore(xbmcvfs.translatePath(__addon__.getAddonInfo('profile')))
 
-# Setting for last used database
-__lastused__ = __addon__.getSetting( "lastused" )
+
+def _call(operation, *args):
+    try:
+        return operation(*args)
+    except (StorageError, OSError, UnicodeError) as error:
+        message = __addon__.getLocalizedString(30020)
+        if isinstance(error, StorageError):
+            message += '\n' + str(error)
+        xbmcgui.Dialog().ok(__addon__.getAddonInfo('name'), message)
+        raise SystemExit from None
+
+
+def _missing_list():
+    raise StorageError('This list no longer exists.')
+
 
 def addItem( database, item ):
     # Append item
@@ -23,6 +31,8 @@ def addItem( database, item ):
 def addItemToDatabase( dbName, item ):
     # Adds an item to the specified database
     database = getDatabaseByName( dbName )
+    if database is None:
+        _call(_missing_list)
 
     # Check if already in database and add
     exists = itemExists( database, item )
@@ -95,78 +105,25 @@ def moveToBottom( database, filename ):
 			database.remove( item )
 			database.insert( length - 1, item )
 
-def getDatabase():
-    # Load database if it exists
-    database = []
-    if os.path.exists( databasePath ):
-        shortlistFile = open( databasePath, 'rb')
-        database = pickle.load( shortlistFile )
-        shortlistFile.close()
-
-    return database
-
-def getDatabaseByName( dbName ):
-    # Get specified database
-    database = None
-    dbPath = __addondir__ + dbName
-
-    # xbmc.log( dbPath, xbmc.LOGNOTICE);
-
-    if os.path.exists( dbPath ):
-        shortlistFile = open( dbPath, 'rb')
-        database = pickle.load( shortlistFile )
-        shortlistFile.close()
-
-    return database
+def getDatabaseByName(name):
+    return _call(_store.load, name)
 
 
-def saveDatabase( database ):
-    # Check folder exists, if not create it
-    if not os.path.exists( __addondir__ ):
-        os.makedirs( __addondir__ )
+def saveDatabaseByName(items, name):
+    return _call(_store.save, name, items)
 
-    # Open file and save data as python pickle
-    databaseFile = open( databasePath , 'wb')
-    pickle.dump( database, databaseFile )
-    databaseFile.close()
-
-def saveDatabaseByName( database, dbName ):
-    # Save a database useding specified name
-
-    # Check folder exists, if not create it
-    if not os.path.exists( __addondir__ ):
-        os.makedirs( __addondir__ )
-
-    dbPath = __addondir__ + dbName
-
-    # Open file and save data as python pickle
-    databaseFile = open( dbPath , 'wb')
-    pickle.dump( database, databaseFile )
-    databaseFile.close()
 
 def listDatabases():
-    # Return a list of available databases
+    return _call(_store.names)
 
-    # Check folder exists, if not create it
-    if not os.path.exists( __addondir__ ):
-        os.makedirs( __addondir__ )
 
-    lst = os.listdir( __addondir__ )
+def createList(name):
+    return _call(_store.create, name)
 
-    # If no databases, create default
-    if len( lst ) == 0:
-        database = []
-        saveDatabaseByName( database, "shortlist.db" )
-        lst.append( "shortlist.db" )
 
-    # Blank Database
-    dbs = []
+def renameList(old, new):
+    return _call(_store.rename, old, new)
 
-    # Add last used
 
-    # Show only database files
-    for l in lst:
-        if l[-3:] == ".db":
-            dbs.append( l[:-3].title() )
-
-    return dbs
+def deleteList(name):
+    return _call(_store.delete, name)

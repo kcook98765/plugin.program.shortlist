@@ -68,7 +68,7 @@ class CaptureNotificationsTest(unittest.TestCase):
         self.assertEqual(dialog.contextmenu.call_args.args[0], ['Conserver', 'Retirer'])
         self.assertEqual(dialog.notification.call_args.args[1],
                          '« Film » a été retiré de Weekend.')
-        db.deleteItemFromDatabase.assert_called_once_with('weekend.db', 'plugin://fixture/film')
+        db.deleteItemFromDatabase.assert_called_once_with('Weekend', 'plugin://fixture/film')
 
     def test_back_from_duplicate_menu_is_silent(self):
         dialog, db = self.capture(False, [0, -1])

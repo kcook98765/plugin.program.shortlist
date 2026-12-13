@@ -22,8 +22,6 @@ import sys
 import xbmc
 import xbmcgui
 import xbmcaddon
-import os
-import pickle
 from shortlistitem import ShortlistItem
 from video_metadata import capture_video_identity
 from database import *
@@ -47,7 +45,7 @@ def main():
 
     if ret != -1:
         dbNice = lst[ret]
-        dbName = dbNice.lower() + ".db"
+        dbName = dbNice
         #xbmc.log( dbName, xbmc.LOGNOTICE);
 
         videoInfoTag = sys.listitem.getVideoInfoTag()

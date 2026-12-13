@@ -94,3 +94,7 @@ msgstr ""
 msgctxt "#30019"
 msgid "Remove"
 msgstr ""
+
+msgctxt "#30020"
+msgid "Could not open or save your Shortlist. Check the add-on data folder. Original legacy lists are left untouched."
+msgstr ""

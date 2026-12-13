@@ -1,14 +1,11 @@
 import sys
 
 import xbmc
-import xbmcvfs
 import urllib.request, urllib.parse, urllib.error
 import urllib.parse
 import xbmcgui
 import xbmcplugin
 import xbmcaddon
-import os
-import pickle
 from shortlistitem import ShortlistItem
 from video_metadata import restore_video_identity
 from pvr_bookmark import PlaybackError, open_channel
@@ -17,7 +14,6 @@ from database import *
 base_url = sys.argv[0]
 
 __addon__       = xbmcaddon.Addon(id='plugin.program.shortlist')
-__addondir__    = xbmcvfs.translatePath( __addon__.getAddonInfo('profile') )
 __language__     = __addon__.getLocalizedString
 
 addon_handle = int(sys.argv[1])
@@ -44,7 +40,7 @@ if action is not None:
 
     # Load database
     if dbName is not None:
-        name = dbName[0].lower() + ".db"
+        name = dbName[0]
         database = getDatabaseByName( name )
     else:
         name = ""
@@ -60,81 +56,45 @@ if action is not None:
 
     elif action[0] == 'delete':
         # Delets specified item
-        if filename is not None:
+        if database is not None and filename is not None:
             deleteItem( database, filename[0] )
 
     elif action[0] == 'moveUp':
         # Move item up in the list
-        if filename is not None:
+        if database is not None and filename is not None:
             moveUp( database, filename[0] )
 
     elif action[0] == 'moveDn':
         # Move item up in the list
-        if filename is not None:
+        if database is not None and filename is not None:
             moveDown( database, filename[0] )
 
     elif action[0] == 'moveTop':
         # Move item to start the list
-        if filename is not None:
+        if database is not None and filename is not None:
             moveToTop( database, filename[0] )
 
     elif action[0] == 'moveBottom':
         # Move item to end the list
-        if filename is not None:
+        if database is not None and filename is not None:
             moveToBottom( database, filename[0] )
 
     elif action[0] == 'deleteList':
-        # Delete a list database files
         if databaseName is not None:
-            # Delete files\
             nameNice = databaseName[0]
-            name = nameNice.lower() + ".db"
-            filename = __addondir__ + name
-
             dialog = xbmcgui.Dialog()
-
-            # ret = dialog.yesno('Kodi', 'Do you want to delete the "' + nameNice + '" shortlist?')
-            ret = dialog.yesno('Kodi', __language__( 30009 ) + ' "' + nameNice + '" ' + __language__( 30010 ) )
-
-            if ret == True:
-                os.remove( filename )
-
+            if dialog.yesno('Kodi', __language__(30009) + ' "' + nameNice + '" ' + __language__(30010)):
+                deleteList(nameNice)
 
     elif action[0] == 'createList':
-        # Add a new list to the database
-        dialog = xbmcgui.Dialog()
-        nameNice = dialog.input(__language__( 30011 ), type=xbmcgui.INPUT_ALPHANUM)
-
-        database = None
-
-        if nameNice is not None and nameNice != "":
-            name = nameNice.lower( ) + ".db"
-
-            # Build database
-            database = []
-            # No need to save it's it's done below
+        nameNice = xbmcgui.Dialog().input(__language__(30011), type=xbmcgui.INPUT_ALPHANUM)
+        if nameNice:
+            createList(nameNice)
 
     elif action[0] == 'renameList':
-        # Rename a list for the database
-        dialog = xbmcgui.Dialog()
-        nameNice = dialog.input(__language__( 30013 ), type=xbmcgui.INPUT_ALPHANUM)
-
-        database = None
-
-        if nameNice is not None and nameNice != "":
-            newname = nameNice.lower( ) + ".db"
-            newfilename = __addondir__ + newname
-            
-            nameNice = databaseName[0]
-            name = nameNice.lower() + ".db"
-            filename = __addondir__ + name
-            
-            
-            # name = newname
-            debug = "SHORTLIST: Action Rename: " + filename + " TO " + newfilename
-            xbmc.log(debug, level=xbmc.LOGINFO)
-
-            os.rename(filename, newfilename)
+        nameNice = xbmcgui.Dialog().input(__language__(30013), type=xbmcgui.INPUT_ALPHANUM)
+        if databaseName and nameNice:
+            renameList(databaseName[0], nameNice)
 
     else:
         log("SHORTLIST: Action Unknown: " + action)
@@ -152,12 +112,12 @@ else:
         xbmcplugin.setContent(addon_handle, 'movies')
 
         # Load database
-        name = dbName[0].lower() + ".db"
+        name = dbName[0]
         database = getDatabaseByName( name )
 
         # Add each item to the directory
         count = 0
-        for item in database:
+        for item in database or []:
             # Create a listitem with art
             li = xbmcgui.ListItem(item.title)
             li.setArt( { 'thumb' : item.thumb, 
@@ -286,4 +246,3 @@ if li is not None:
     del li
 
 del ShortlistItem
-del addItem, addItemToDatabase, itemExists, deleteItem, deleteItemFromDatabase, moveUp, moveDown, moveToTop, moveToBottom, getDatabase, getDatabaseByName, saveDatabase, saveDatabaseByName, listDatabases
